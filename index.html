@@ -294,9 +294,9 @@ function Plan(){const{items,add,list,day,toast}=useX(),t=items.trip,[dv,setDv]=u
     <button className="btn" onClick=${()=>{if(!kt.trim()||!kd)return toast('Add a title and pick a date');add('kd',kt.trim(),{date:kd});setKt('');setKd('')}}>Add date</button>
     ${list('kd').sort((a,b)=>a.date.localeCompare(b.date)).map(i=>h`<div key=${i.id} className="it"><div className="t"><b>${i.text}</b><br/><span className="small">${i.date} · ${dd(i.date)}</span></div><span className=${'tag t'+i.by}>${NAME[i.by]}</span></div>`)}</${Card}></${React.Fragment}>`}
 const DelBtn=({i})=>{const{del}=useX();return h`<button className="mini" aria-label="Delete" onClick=${()=>del(i.id)}>×</button>`};
-function Us(){const{list,day,setModal,toast,me}=useX(),[sg,setSg]=useState('lore'),[q,setQ]=useState(''),di=dn(day),wk=Math.floor(di/7);
+function Us(){const{list,day,setModal,toast,me}=useX(),[sg,setSg]=useState('journal'),[q,setQ]=useState(''),di=dn(day),wk=Math.floor(di/7);
   const L=list('lore').filter(i=>((i.title||'')+i.text+(i.tags||'')).toLowerCase().includes(q.toLowerCase()));
-  return h`<${React.Fragment}><div className="seg">${[['lore','Lore'],['journal','Journal'],['stars','Stars']].map(([k,l])=>h`<button key=${k} className=${sg===k?'on':''} onClick=${()=>setSg(k)}>${l}</button>`)}</div>
+  return h`<${React.Fragment}><div className="seg">${[['journal','Journal'],['stars','Stars']].map(([k,l])=>h`<button key=${k} className=${sg===k?'on':''} onClick=${()=>setSg(k)}>${l}</button>`)}</div>
   ${sg==='lore'&&h`<${Card} title="Lore archive" sub="The wiki of us: running gags, quotes, mispronunciations."><${Composer} type="lore" ph="What happened?" btn="Log entry" title=${1} tags=${1}/>
     <button className="btn ghost" onClick=${()=>{const a=list('lore');a.length?setModal({k:'lore',i:a[Math.floor(Math.random()*a.length)]}):toast('Log an entry first')}}>🎲 Random article</button>
     <input type="text" value=${q} placeholder="Search lore…" onChange=${e=>setQ(e.target.value)}/>
@@ -368,7 +368,7 @@ function Player({src,open}){const[on,setOn]=useState(!!open);if(!src.startsWith(
   if(!on)return h`<button className="btn ghost" onClick=${()=>setOn(true)}>▶ Voice note · ${mmss(adDur(src))}</button>`;
   return h`<audio controls autoPlay=${!open} src=${audioUrl(src)}/>`}
 /* ---------- app ---------- */
-const TABS=[['today','☉','Today',Today],['play','🎮','Play',Play],['love','♥','Love',Love],['plan','🗓️','Plan',Plan],['gallery','🖼️','Gallery',Gallery],['us','✦','Us',Us]];
+const TABS=[['today','☉','Today',Today],['love','♥','Love',Love],['plan','🗓️','Plan',Plan],['gallery','🖼️','Gallery',Gallery],['us','✦','Us',Us]];
 function App(){
   useNow(30000);const[arch,setArch]=useState(null);
   const[me,setMe]=useState(()=>ls.g('ax_me')),[items,setItems]=useState({}),[syncErr,setSyncErr]=useState(''),[tried,setTried]=useState(false),[testMsg,setTestMsg]=useState(''),[ready,setReady]=useState(false),[tab,setTab]=useState('today'),[modal,setModal]=useState(null),[msg,setMsg]=useState(''),[unseen,setUnseen]=useState([]),[sync,setSync]=useState(false),[online,setOnline]=useState(navigator.onLine);
