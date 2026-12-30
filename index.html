@@ -115,7 +115,7 @@ const JP=['What fear do I rarely say out loud?','Where do I feel most trusting w
 const DE=['Breathe in. Breathe out. Slowly.','What am I feeling under the anger?','What do I need right now: to be heard, reassured, or space?','What do I appreciate about them in this moment?','Send: "I want us to get through this. I need ___."'];
 const SYN=[['♎↔♈ Mirrored angles','Your Libra rising is their descendant; their Aries rising is yours. Each embodies what the other seeks.'],['♑ Home planets','Their Capricorn Sun, Mars, Jupiter and MC fill your 4th house: stability and home.'],['♊↔♒ Mental rapport','Your Gemini Sun, Moon and Mercury trine their Aquarius Mercury and Venus: effortless conversation.'],['♓ Saturn · ♑ Neptune and Juno','A long-haul commitment and shared-dream signature.'],['♐ Pluto vs ♊','Intensity and push-pull around control and curiosity. Use cooling-off mode when it flares.'],['☊ Nodes · Chiron','Their North Node sits on your Libra rising; heal perfectionism and balance together.']];
 const SC=[['Communication',88],['Passion',72],['Stability',84],['Growth',80]];
-const LB={pcom:'a photo comment',link:'a link',kd:'a date',drop:'a drop',checkin:'a check-in',debate:'a debate argument',royal:'a Royal Proclamation',courier:'a comfort card',mission:'a micro-mission',mshot:'a mission photo',adore:'the Hall of Fame',lore:'the Lore Archive',journal:'the journal',task:'a task',pkg:'a care package',date:'a date idea',goal:'a goal',titem:'the checklist',verdict:'the verdict',mood:'their mood',fun:'the fun budget',ans:'a daily card',mode:'their status',photo:'a photo',album:'a folder'};
+const LB={nudge:'a little love',letter:'a letter',pcom:'a photo comment',link:'a link',kd:'a date',drop:'a drop',checkin:'a check-in',debate:'a debate argument',royal:'a Royal Proclamation',courier:'a comfort card',mission:'a micro-mission',mshot:'a mission photo',adore:'the Hall of Fame',lore:'the Lore Archive',journal:'the journal',task:'a task',pkg:'a care package',date:'a date idea',goal:'a goal',titem:'the checklist',verdict:'the verdict',mood:'their mood',fun:'the fun budget',ans:'a daily card',mode:'their status',photo:'a photo',album:'a folder'};
 /* daily cards */
 const CATS=[['date','🎟️','Date'],['debate','⚖️','Debate'],['micro','⏱️','15-Min'],['deep','🌙','Deep']];
 const D=(t,...s)=>({m:'dual',t,s:s.map(x=>typeof x==='string'?{p:x}:x)});
@@ -166,11 +166,11 @@ function Row({i,chk,nr}){const{me,upd,del}=useX();
   <div className="small">${fmt(i.ts)}${i.pending?' · saved on device, syncing…':''}</div></div>
   <span className=${'tag t'+i.by}>${SIGN[i.by]} ${NAME[i.by]}${i.by===me?' (you)':''}</span></div>`}
 function Feed({type,chk,nr,extra,today}){const{list,day,openArchive}=useX(),L=list(type).filter(i=>!today||dOf(i)===day);return h`<${React.Fragment}>${L.length?L.map(i=>h`<${Row} key=${i.id} i=${i} chk=${chk} nr=${nr}/>${extra&&extra(i)}`):h`<p className="small">${today?'A fresh day. Nothing here yet.':'Nothing here yet. Leave the first mark.'}</p>`}${today&&h`<button className="btn ghost" onClick=${()=>openArchive()}>📖 Earlier days</button>`}</${React.Fragment}>`}
-function Composer({type,ph,btn='Send',rows=2,voice,id,title,tags,onSend}){
+function Composer({type,ph,btn='Send',rows=2,voice,id,title,tags,onSend,extra}){
   const{add,toast,day}=useX(),[t,setT]=useState(''),[ti,setTi]=useState(''),[tg,setTg]=useState(''),[rec,setRec]=useState(null),[el,setEl]=useState(0),[pend,setPend]=useState(null),[proc,setProc]=useState(false);
   const clear=()=>{setT('');setTi('');setTg('')};
-  const send=()=>{const v=t.trim();if(!v&&!(title&&ti.trim()))return;if(onSend)onSend(v);else add(type,v,{day,...(title?{title:ti.trim()||'Untitled',tags:tg}:{})},id);clear()};
-  const post=()=>{add(type,t.trim(),{audio:pend,day},id);setPend(null);setT('');toast('Voice note posted')};
+ const send=()=>{const v=t.trim();if(!v&&!(title&&ti.trim()))return;if(onSend)onSend(v);else add(type,v,{...extra,day,...(title?{title:ti.trim()||'Untitled',tags:tg}:{})},id);clear()};
+const post=()=>{add(type,t.trim(),{...extra,audio:pend,day},id);setPend(null);setT('');toast('Voice note posted')};
   const toggle=async()=>{if(rec){rec.stop();return}try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],mr=new MediaRecorder(s),t0=Date.now(),iv=setInterval(()=>setEl(Math.floor((Date.now()-t0)/1000)),250),tm=setTimeout(()=>mr.stop(),MAXREC*1000);
     mr.ondataavailable=e=>ch.push(e.data);
     mr.onstop=async()=>{clearTimeout(tm);clearInterval(iv);s.getTracks().forEach(k=>k.stop());setRec(null);setEl(0);setProc(true);
@@ -225,7 +225,7 @@ N(D('Five-Emoji Story',{p:'Summarize your day, your week or your current mood us
 N(D('First Thing When We\u2019re Together','Finish this in under 3 minutes: "Next time we are physically together in the same room, the very first thing I want us to do is..."','React to theirs in one line. Does it match yours?')));
 /* ---------- tabs ---------- */
 function Playlist(){const{items,me,toast}=useX(),[,bump]=useState(0),pq=useRef([]),pi=useRef(-1),heard=useRef(new Set(JSON.parse(ls.g('ax_heard')||'[]')));
-  const vn=()=>Object.values(items).filter(i=>i.audio&&i.by!==me).sort((a,b)=>a.ts-b.ts),b=()=>bump(x=>x+1);
+  const vn=()=>Object.values(items).filter(i=>i.audio&&i.by!==me&&i.type!=='letter').sort((a,b)=>a.ts-b.ts),b=()=>bump(x=>x+1);
   const play=()=>{const i=pq.current[pi.current];if(!i)return;PA.src=audioUrl(i.audio);PA.play().catch(()=>toast('Tap play to start audio'));heard.current.add(i.id);ls.s('ax_heard',JSON.stringify([...heard.current]));b()};
   const next=()=>{if(++pi.current>=pq.current.length){pi.current=pq.current.length-1;PA.pause();return b()}play()};
   const all=()=>{pq.current=vn().filter(i=>!heard.current.has(i.id));if(!pq.current.length)pq.current=vn();if(!pq.current.length)return toast('No voice notes from your partner yet');pi.current=-1;next()};
@@ -238,6 +238,7 @@ function Today(){const{items,me,add,list,day,arch,setArch}=useX(),bd=byDayOf(ite
   if(arch)return h`<${Archive} start=${arch} onBack=${()=>setArch(null)}/>`;
   return h`<${React.Fragment}>
   <button className="banner" onClick=${()=>setArch(true)}>📖 Yesterday & past days${nw?' · '+nw+' with new entries':''}</button>
+  <${Nudge}/><${Moment}/>
   <${Card} title="How I feel"><div className="feel">${FEEL.map(m=>h`<button key=${m} className=${mood(me)===m?'on':''} aria-pressed=${mood(me)===m} onClick=${()=>add('mood',mood(me)===m?'':m,{},'mood'+me)}>${m}</button>`)}</div>
     <p className="sub" style=${{marginTop:12,marginBottom:0}}>${NAME[o]} feels: <b style=${{color:'var(--red)'}}>${mood(o)||'not set yet'}</b></p></${Card}>
   <${Playlist}/>
@@ -279,7 +280,25 @@ function Play(){const{items,me,day}=useX(),[sg,setSg]=useState('cards'),[cat,set
   return h`<${React.Fragment}><div className="seg">${[['cards','Cards'],['arena','Arena'],['streak','🔥 '+pulse.cur]].map(([k,l])=>h`<button key=${k} className=${sg===k?'on':''} onClick=${()=>setSg(k)}>${l}</button>`)}</div>
   ${sg==='cards'&&h`<div className="chips" role="tablist">${CATS.map(([k,i,n])=>h`<button key=${k} role="tab" aria-selected=${cat===k} className=${cat===k?'on':''} onClick=${()=>setCat(k)}>${i} ${n}${ok(k)?' ✓':''}</button>`)}</div><${Game} key=${cat+day} cat=${cat} pulse=${pulse}/>`}
   ${sg==='arena'&&h`<${Arena}/>`}${sg==='streak'&&h`<${Streak} pulse=${pulse}/>`}</${React.Fragment}>`}
-function Love(){return h`<${React.Fragment}>
+function Nudge(){const{me,add,list,day,toast}=useX(),got=list('nudge').filter(i=>i.day===day&&i.by!==me),o=NAME[OTH(me)];
+  return h`<${Card} title="Thinking of you" sub=${got.length?o+' sent you: '+got.map(i=>i.text).join(' '):'Send '+o+' a little love.'}>
+  <div className="row">${[['❤️','Heart'],['🤗','Hug'],['😘','Kiss']].map(([e,n])=>h`<button key=${n} className="btn ghost" onClick=${()=>{add('nudge',e,{day});toast(n+' sent '+e)}}>${e} ${n}</button>`)}</div></${Card}>`}
+function Moment(){const{items,me,add,day,toast,setModal}=useX(),mine=items['moment_'+day+'_'+me],theirs=items['moment_'+day+'_'+OTH(me)];
+  const up=async e=>{const inp=e.target,f=inp.files[0];if(!f)return;try{const src=await decode(f);add('photo','',{img:draw(src,1000,.74,600000),album:'moments',day,moment:day},'moment_'+day+'_'+me)}catch(x){toast('Could not read that photo')}inp.value=''};
+  const pic=(p,who)=>h`<div className="col"><p className="small">${NAME[who]}</p>${p?h`<div style=${{overflow:'hidden',borderRadius:12}} onClick=${()=>mine&&setModal({k:'photo',id:p.id})}><img src=${p.img} alt="" style=${{width:'100%',display:'block',filter:mine?'none':'blur(30px)'}}/></div>`:h`<div className="lock">Not posted yet</div>`}</div>`;
+  return h`<${Card} title="Today's photo moment" sub=${mine?'Yours is in.':'Post yours to see theirs.'}>
+  <div className="pair">${pic(mine,me)}${pic(theirs,OTH(me))}</div>
+  ${!mine&&h`<label className="btn" style=${{display:'flex',alignItems:'center',justifyContent:'center'}}>📷 Add my photo<input type="file" accept="image/*" hidden onChange=${up}/></label>`}</${Card}>`}
+function Letters(){const{me,list,upd}=useX(),[lab,setLab]=useState(''),L=list('letter');
+  return h`<${Card} title="Open when…" sub="Letters saved for the right moment.">
+  <div className="chips">${['you miss me','you can’t sleep','you had a bad day'].map(x=>h`<button key=${x} onClick=${()=>setLab('Open when '+x)}>${x}</button>`)}</div>
+  <input type="text" value=${lab} placeholder="Open when…" onChange=${e=>setLab(e.target.value)}/>
+  <${Composer} type="letter" ph="Write your letter…" btn="Seal letter" rows=${4} voice=${1} extra=${{title:lab.trim()||'Open when you need me'}}/>
+  ${L.map(i=>i.by===me?h`<div key=${i.id} className="it"><div className="t"><b>${i.title}</b><div className="small">${i.opened?'Opened '+fmt(i.opened):'Still sealed'}</div></div><${DelBtn} i=${i}/></div>`
+    :i.opened?h`<${Row} key=${i.id} i=${i} nr=${1}/>`
+    :h`<button key=${i.id} className="btn ghost" onClick=${()=>{if(confirm('Is this the moment? Open "'+i.title+'"?'))upd(i.id,{opened:Date.now()})}}>💌 ${i.title}</button>`)}</${Card}>`}
+  function Love(){return h`<${React.Fragment}>
+  <${Letters}/>
   <${Card} title="Hall of fame" sub="Specific, grand appreciation. Voice or text."><${Composer} type="adore" ph="I adore you for…" btn="Celebrate" voice=${1}/><${Feed} type="adore"/></${Card}>
   <${Card} title="Acts of service" sub="Log an errand or research task; the other analyses and solves it."><${Composer} type="task" ph="Trip booking, product comparison, plan to organise…" btn="Add task" rows=${1}/><${Feed} type="task" chk=${1}/></${Card}></${React.Fragment}>`}
 function Plan(){const{items,add,list,day,toast}=useX(),t=items.trip,[dv,setDv]=useState(t?.text||''),dd=d=>{const n=Math.ceil((new Date(d+'T00:00')-Date.now())/864e5);return n>0?n+' days away':n===0?'today':-n+' days ago'};
@@ -309,7 +328,7 @@ function Us(){const{list,day,setModal,toast,me}=useX(),[sg,setSg]=useState('jour
     <${Card}><p className="small" style=${{margin:0}}>Reflective and playful. Your relationship, your choice. Hard aspects are growth areas, not warnings.</p></${Card}>`}</${React.Fragment}>`}
 /* ---------- gallery + archive ---------- */
 const dStr=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},dOf=i=>i.day||dStr(i.ts);
-const ARC=['checkin','drop','journal','debate','verdict','adore','link','lore','date','task','photo','mshot'],ALB0=[['tattoos4us','🖋️','tattoos4us']];
+const ARC=['checkin','drop','journal','debate','verdict','adore','link','lore','date','task','photo','mshot'],ALB0=[['tattoos4us','🖋️','tattoos4us'],['moments','📸','Daily moments']];
 const byDayOf=(items,day)=>{const m={};Object.values(items).forEach(i=>{if(i.type!=='ans'&&!ARC.includes(i.type))return;const d=dOf(i);if(d&&d<day)(m[d]=m[d]||[]).push(i)});return m};
 const dLab=(d,day)=>d===addD(day,-1)?'Yesterday':new Date(d+'T00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 const albumsOf=it=>{const m=id=>it['albm_'+id];return[...ALB0.filter(a=>!m(a[0])?.gone).map(a=>({id:a[0],e:a[1],n:m(a[0])?.text||a[2]})),...Object.values(it).filter(i=>i.type==='album').sort((x,y)=>x.ts-y.ts).map(a=>({id:a.id,e:'📁',n:a.text,c:1}))]};
@@ -329,7 +348,7 @@ function PhotoView({id}){const{items,me,add,upd,del,list,setModal,toast}=useX(),
   ${i.type==='photo'&&h`<p className="small">Folder</p><div className="feel" style=${{justifyContent:'center'}}>${albumsOf(items).map(a=>h`<button key=${a.id} className=${i.album===a.id?'on':''} onClick=${()=>upd(id,{album:a.id})}>${a.e} ${a.n}</button>`)}</div>`}
   <button className="btn ghost" onClick=${()=>{if(confirm('Delete this photo for both of you?')){if(i.url)stor().then(x=>x.refFromURL(i.url).delete()).catch(()=>{});del(id);setModal(null)}}}>Delete photo</button><button className="btn ghost" onClick=${()=>setModal(null)}>Close</button>`}
 function Gallery(){const{items,add,upd,del,toast,day,setModal}=useX(),[al,setAl]=useState(ALB0[0][0]),[nf,setNf]=useState(''),[busy,setBusy]=useState(''),
-  A=albumsOf(items),P=Object.values(items).filter(i=>i.type==='photo').sort((a,b)=>b.ts-a.ts),ids=new Set(A.map(a=>a.id)),orph=P.filter(p=>!ids.has(p.album)),cur=A.find(a=>a.id===al),shown=al==='all'?P:al==='unsorted'?orph:P.filter(p=>p.album===al);
+  A=albumsOf(items),P=Object.values(items).filter(i=>i.type==='photo'&&!(i.moment===day&&i.by!==ls.g('ax_me')&&!items['moment_'+day+'_'+ls.g('ax_me')])).sort((a,b)=>b.ts-a.ts),ids=new Set(A.map(a=>a.id)),orph=P.filter(p=>!ids.has(p.album)),cur=A.find(a=>a.id===al),shown=al==='all'?P:al==='unsorted'?orph:P.filter(p=>p.album===al);
   const one=async f=>{const src=await decode(f),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),sp=ls.g('ax_space');let url=null;
     if(sp&&!stBad){try{const full=draw(src,1600,.8,900000),s=await stor(),r=s.ref('spaces/'+sp+'/photos/'+id+'.jpg');await Promise.race([r.put(await(await fetch(full)).blob(),{contentType:'image/jpeg'}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),25000))]);url=await r.getDownloadURL()}catch(e){stBad=true;console.warn('storage',e)}}
     add('photo','',url?{img:draw(src,320,.6,40000),url,album:al,day}:{img:draw(src,1000,.74,600000),album:al,day},id);return url?'cloud':'db'};
@@ -431,7 +450,7 @@ function App(){
     ${modal.k==='who'&&h`<h2>Settings</h2><p className="small">Who is using this phone?</p><div className="row" style=${{marginTop:12}}><button className="btn" onClick=${()=>{pick('1');setModal(null)}}>♊ ${NAME[1]}</button><button className="btn" onClick=${()=>{pick('2');setModal(null)}}>♑ ${NAME[2]}</button></div><p className="small" style=${{marginTop:16}}>Sync status: ${status}${syncErr?' ('+syncErr+')':''}</p><button className="btn ghost" onClick=${()=>setModal({k:'sync'})}>Sync setup</button><button className="btn ghost" onClick=${exportData}>Download backup of all entries</button><label className="btn ghost" style=${{display:'flex',alignItems:'center',justifyContent:'center'}}>Restore from a backup file<input type="file" accept="application/json" hidden onChange=${e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''}}/></label>`}
     ${modal.k==='photo'&&h`<${PhotoView} id=${modal.id}/>`}
     ${modal.k==='sync'&&h`<h2>Sync setup</h2><p className="small" style=${{textAlign:'left'}}>Choose a shared code (6+ characters) and use the exact same code on both phones. The built-in AXIS database is used automatically, so you can leave the box below empty.</p><textarea id="fbc" rows=${3} defaultValue=${ls.g('ax_fbraw')||''} placeholder="Optional: your own database address or Firebase config"/><input type="text" id="fbs" defaultValue=${ls.g('ax_space')||''} placeholder="Shared code, 6+ characters"/><button className="btn ghost" onClick=${testSync}>Test connection</button>${testMsg&&h`<p className="small" style=${{textAlign:'left',color:'var(--ink)'}} role="status">${testMsg}</p>`}<button className="btn" onClick=${saveSync}>Save and reload</button>${(ls.g('ax_fb')||ls.g('ax_rtdb'))&&h`<button className="btn ghost" onClick=${clearSync}>Turn sync off</button>`}<button className="btn ghost" onClick=${()=>setModal(null)}>Cancel</button>`}
-    ${modal.k==='act'&&h`<h2>Activity</h2><div style=${{textAlign:'left'}}>${unseen.length?unseen.map((d,i)=>h`<div key=${i} className="it"><div className="t">${LB[d.type]||d.type}: ${d.text||d.title||''}</div><span className=${'tag t'+d.by}>${NAME[d.by]}</span></div>`):h`<p className="small">All caught up.</p>`}</div>
+    ${modal.k==='act'&&h`<h2>Activity</h2><div style=${{textAlign:'left'}}>${unseen.length?unseen.map((d,i)=>h`<div key=${i} className="it"><div className="t">${LB[d.type]||d.type}: ${d.type==='letter'?d.title:d.text||d.title||''}</div><span className=${'tag t'+d.by}>${NAME[d.by]}</span></div>`):h`<p className="small">All caught up.</p>`}</div>
       ${ok==='default'&&h`<button className="btn ghost" onClick=${()=>{try{Notification.requestPermission().then(seen)}catch(e){seen()}}}>Enable device alerts</button>`}<button className="btn" onClick=${seen}>Close</button><p className="small">Alerts arrive while AXIS is open in a tab or installed to your Home Screen.</p>`}
     ${modal.k==='lore'&&h`<h2>${modal.i.title}</h2><p>${modal.i.text}</p><p className="small">${fmt(modal.i.ts)}</p><button className="btn ghost" onClick=${()=>{const a=list('lore');setModal({k:'lore',i:a[Math.floor(Math.random()*a.length)]})}}>Another</button><button className="btn" onClick=${()=>setModal(null)}>Close</button>`}
     ${modal.k==='cool'&&h`<div className="ring"/><h2 style=${{lineHeight:1.4}}>${DE[modal.i]}</h2><button className="btn" onClick=${()=>modal.i<DE.length-1?setModal({k:'cool',i:modal.i+1}):setModal(null)}>${modal.i<DE.length-1?'Next':'Ready'}</button><button className="btn ghost" onClick=${()=>setModal(null)}>Close</button>`}
